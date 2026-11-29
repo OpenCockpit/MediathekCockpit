@@ -1,0 +1,40 @@
+# the information about a broadcast: its description; at the bottom the date and time (left), the duration (centred) and the
+# channel (right), over each other
+- param: {name: "width"}
+- param: {name: "height"}
+- table:
+    width: "$width"
+    height: "$height"
+    columns: ["*"]
+    rows: ["*", 40]
+    body:
+      - row:
+          # the description (6 px into the row under it)
+          - cell:
+              children:
+                - widget:
+                    font: "$md_body_large"
+                    name: "epg_description"
+                    position: "0,0"
+                    scrollbarMode: "showOnDemand"
+                    size: "e,e+6"
+                    transparent: "1"
+      - row:
+          # the date and time, the duration, the channel
+          - cell:
+              children:
+                - widget:
+                    font: "$md_body_large"
+                    halign: "left"
+                    name: "datetime"
+                    transparent: "1"
+                - widget:
+                    font: "$md_body_large"
+                    halign: "center"
+                    name: "duration"
+                    transparent: "1"
+                - widget:
+                    font: "$md_body_large"
+                    halign: "right"
+                    name: "channel"
+                    transparent: "1"
