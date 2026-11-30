@@ -28,7 +28,7 @@ class DownloadJob(Job):
             self.addTrackTask(url, tracks[0], target_path, meta, True)
         else:
             base = os.path.splitext(target_path)[0]
-            parts = [base + (".video" if i == 0 else ".audio%d" % i if i > 1 else ".audio") + ".part" for i in range(len(tracks))]
+            parts = [base + (".video" if i == 0 else f".audio{i}" if i > 1 else ".audio") + ".part" for i in range(len(tracks))]
             for track, part in zip(tracks, parts):
                 self.addTrackTask(url, track, part, meta, False)
             MuxTask(self, parts, target_path, *meta)

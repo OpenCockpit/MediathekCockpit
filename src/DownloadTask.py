@@ -340,7 +340,7 @@ class MuxTask(Task):
         # the video of the first part, the audio of the others
         self.args += ["-map", "0:v:0"]
         for i in range(1, len(parts)):
-            self.args += ["-map", "%d:a:0" % i]
+            self.args += ["-map", f"{i}:a:0"]
         self.args += ["-c", "copy", "-f", "mp4", target_path]
 
     def abort(self):
