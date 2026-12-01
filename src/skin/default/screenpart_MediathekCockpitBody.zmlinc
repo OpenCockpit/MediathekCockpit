@@ -13,7 +13,7 @@
     itemCornerRadiusSelected: "$radius_item"
     position: "0,0"
     scrollbarMode: "showNever"
-    size: "1200,eval(($height-35)/62*62)"
+    size: "1200,($height-35)/62*62"
     source: "list"
     converter: "COCTemplatedMultiContentEx"
     item:

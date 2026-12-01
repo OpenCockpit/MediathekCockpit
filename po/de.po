@@ -322,3 +322,6 @@ msgstr "Soll Playback fortgesetzt werden?"
 
 msgid "Resume position at %s"
 msgstr "An Position %s fortsetzen"
+
+msgid "Select directory"
+msgstr "Verzeichnis-Auswahl"

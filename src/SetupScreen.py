@@ -7,9 +7,10 @@ from Screens.Setup import Setup
 from .__init__ import _
 from .Version import PLUGIN
 from .Debug import log_levels, setLogLevel
+from .DirectorySetup import DirectorySetup
 
 
-class SetupScreen(Setup):
+class SetupScreen(DirectorySetup, Setup):
 
     def __init__(self, session):
         Setup.__init__(self, session, setup="mediathekcockpit", plugin="Extensions/MediathekCockpit", PluginLanguageDomain=PLUGIN)

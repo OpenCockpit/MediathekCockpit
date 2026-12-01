@@ -322,3 +322,6 @@ msgstr ""
 
 msgid "Resume position at %s"
 msgstr ""
+
+msgid "Select directory"
+msgstr ""
