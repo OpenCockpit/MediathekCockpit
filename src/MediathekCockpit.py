@@ -120,14 +120,14 @@ class MediathekCockpit(Screen, Menu, ChannelSelection, Search):
 
     def playMovie(self, curr, url, path):
         logger.info("url: %s, path: %s", url, path)
-        stream = not self.movie_file.checkMP4Structure(path)
-        logger.debug("Stream mode: %s", stream)
-        uri = url if stream else path
-        if uri:
-            logger.debug("Playing movie from URI: %s", uri)
-            service = getService(uri, curr[LIST_EVENT_NAME])
+        # The url is streamed, also if the file that is downloaded at the same time is a progressive MP4: the file is read by
+        # the player as far as it is written when it is read, which is the end of the file for it (the playback stopped after 7 s
+        # at the end of the first 3 MB), while the server delivers the data when the player wants them, and seeks anywhere.
+        if url:
+            logger.debug("Playing movie from URL: %s", url)
+            service = getService(url, curr[LIST_EVENT_NAME])
             self.session.openWithCallback(boundFunction(self.playMovieCallback, path), MediathekPlayer, service,
-                                          config.plugins.mediathekcockpit, self.pressInfo, service_center=self.service_center, stream=stream)
+                                          config.plugins.mediathekcockpit, self.pressInfo, service_center=self.service_center, stream=True)
         else:
             self.session.open(MessageBox, _("Unsupported video format or no valid stream detected."), type=MessageBox.TYPE_ERROR, timeout=4)
 
