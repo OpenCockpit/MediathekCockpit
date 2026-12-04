@@ -5,7 +5,8 @@
 import os
 from Components.Task import Job
 from .Debug import logger
-from .DownloadTask import DownloadTaskFile, DownloadTaskHLS, MuxTask
+from .JobUtils import getPendingJobs
+from .DownloadTask import DownloadTaskFile, DownloadTaskHLS, MuxTask, prepareRecording, deleteFile
 from .HLSParser import TRACK_FILE
 
 
@@ -32,6 +33,14 @@ class DownloadJob(Job):
             for track, part in zip(tracks, parts):
                 self.addTrackTask(url, track, part, meta, False)
             MuxTask(self, parts, target_path, *meta)
+        prepareRecording(target_path, *meta)
+
+    def cancelWaiting(self):
+        """The job is removed before it has started (see JobCockpit.removeJob): the empty recording it was listed with goes, unless
+        another job downloads the same, or the file has content (of a download from before)."""
+        others = [job for job in getPendingJobs() if job is not self and getattr(job, "target_path", None) == self.target_path]
+        if not others and os.path.isfile(self.target_path) and not os.path.getsize(self.target_path):
+            deleteFile(self.target_path)
 
     def addTrackTask(self, url, track, path, meta, final):
         kind, data = track

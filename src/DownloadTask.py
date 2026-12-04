@@ -52,6 +52,29 @@ def deleteFile(target_path):
         file_manager.delete("table2", os.path.basename(target_path))
 
 
+def prepareRecording(target_path, event_name, short_description, description, rec_time, service_ref, length, web_site_url):
+    """The recording of a download, from the moment the download is added: an empty file with its data and its cover, so that
+    MovieCockpit lists it while the job waits for the one before it, and while its parts are downloaded (see MuxTask)."""
+    touchFile(target_path)
+
+    def load(cover):
+        if os.path.exists(target_path):
+            loadDatabaseFile(target_path, event_name, short_description, description, rec_time, service_ref, length)
+        else:   # the download has been cancelled or has failed meanwhile
+            deleteFiles(cover)
+
+    def prepare():
+        # in the background, not to block the main thread
+        try:
+            cover = os.path.splitext(target_path)[0] + ".jpg"
+            downloadCover(web_site_url, cover)
+            reactor.callFromThread(load, cover)
+        except Exception as e:
+            logger.error("Error preparing cover/meta: %s", e)
+
+    threading.Thread(target=prepare, daemon=True).start()
+
+
 class PartPostcondition(ReturncodePostcondition):
     """The postcondition of a task that makes a part of a recording (see MuxTask): it fails if the task fails, so the
     tasks after it are not run. An aborted task does not fail: the user ended it (left the player, aborted the job) and
@@ -111,7 +134,6 @@ class DownloadTaskFile(Task):
         self.totalbytes = 0
         self.recvbytes = 0
         self._aborted = False
-        self._failed = False
         self.web_client = None
         Task.__init__(self, job, self.TASK_NAME)
         if not self.final:
@@ -132,10 +154,6 @@ class DownloadTaskFile(Task):
         self.callback = callback
         touchFile(self.target_path)
 
-        if self.final:
-            # Prepare cover and metadata in background to avoid blocking the main thread
-            threading.Thread(target=self._prepareCoverAndMeta, daemon=True).start()
-
         self.web_client = self.download.downloadFileAsync(
             url=self.url,
             path=self.target_path
@@ -148,16 +166,6 @@ class DownloadTaskFile(Task):
 
         # Start the download
         self.web_client.start()
-
-    def _prepareCoverAndMeta(self):
-        try:
-            downloadCover(self.web_site_url, os.path.splitext(self.target_path)[0] + ".jpg")
-            if not self._failed and not self._aborted:
-                reactor.callFromThread(
-                    loadDatabaseFile, self.target_path, self.event_name, self.short_description,
-                    self.description, self.rec_time, self.service_ref, self.length)
-        except Exception as e:
-            logger.error("Error preparing cover/meta: %s", e)
 
     def http_progress(self, recvbytes, totalbytes, progress):
         # logger.info("...")
@@ -183,7 +191,6 @@ class DownloadTaskFile(Task):
     def _on_failed(self, error_message=""):
         if self._aborted:
             return
-        self._failed = True
         logger.error("error_message: %s", error_message)
         deleteFile(self.cleanup_path)
         Task.processFinished(self, 1)
@@ -216,7 +223,6 @@ class DownloadTaskHLS(Task):
         self.totalbytes = len(segments)
         self.file_handle = None
         self._aborted = False
-        self._failed = False
         self.web_client = None
 
     def abort(self, *_args):
@@ -236,23 +242,9 @@ class DownloadTaskHLS(Task):
         self.callback = callback
         touchFile(self.target_path)
 
-        if self.final:
-            # Prepare cover and metadata in background to avoid blocking the main thread
-            threading.Thread(target=self._prepareCoverAndMeta, daemon=True).start()
-
         self.file_handle = open(self.target_path, "wb")  # pylint: disable=consider-using-with
         self.downloadSegment(
             str(urljoin(self.url, self.segments.pop(0).url)))
-
-    def _prepareCoverAndMeta(self):
-        try:
-            downloadCover(self.web_site_url, os.path.splitext(self.target_path)[0] + ".jpg")
-            if not self._failed and not self._aborted:
-                reactor.callFromThread(
-                    loadDatabaseFile, self.target_path, self.event_name, self.short_description,
-                    self.description, self.rec_time, self.service_ref, self.length)
-        except Exception as e:
-            logger.error("Error preparing cover/meta: %s", e)
 
     def downloadSegment(self, url):
         logger.info("url: %s", url)
@@ -276,7 +268,6 @@ class DownloadTaskHLS(Task):
             logger.error("Empty segment content received, aborting HLS download")
             if self.file_handle and not self.file_handle.closed:
                 self.file_handle.close()
-            self._failed = True
             deleteFile(self.cleanup_path)
             Task.processFinished(self, 1)
             return
@@ -307,7 +298,6 @@ class DownloadTaskHLS(Task):
         # Handle both string errors and exception objects
         error_message = str(error) if error else ""
         logger.error("error_message: %s", error_message)
-        self._failed = True
         deleteFile(self.cleanup_path)
         Task.processFinished(self, 1)
 
