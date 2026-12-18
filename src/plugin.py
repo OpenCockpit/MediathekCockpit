@@ -78,6 +78,11 @@ def Plugins(**__kwargs):
             needsRestart=True
         ),
     ]
+    try:  # the page of OpenWebif: OpenWebif reads the pages of the plugins when it starts, which is after the plugins are loaded
+        from .WebInterface import register  # pylint: disable=import-outside-toplevel
+        register()
+    except Exception:  # pylint: disable=broad-except
+        logger.exception("web interface not added")
     try:
         descriptors += [
             PluginDescriptor(

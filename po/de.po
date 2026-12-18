@@ -263,6 +263,39 @@ msgstr "Weiter abspielen"
 msgid "Setup"
 msgstr "Konfiguration"
 
+msgid "Downloads"
+msgstr "Downloads"
+
+msgid "Already in the downloads"
+msgstr "Schon in den Downloads"
+
+msgid "Select all"
+msgstr "Alle auswählen"
+
+msgid "More results"
+msgstr "Weitere Ergebnisse"
+
+msgid "movies"
+msgstr "Filme"
+
+msgid "Searching..."
+msgstr "Suche läuft..."
+
+msgid "Adding downloads..."
+msgstr "Downloads werden hinzugefügt..."
+
+msgid "The box does not answer"
+msgstr "Die Box antwortet nicht"
+
+msgid "No downloads running"
+msgstr "Keine Downloads aktiv"
+
+msgid "Maybe it is not available in your country."
+msgstr "Möglicherweise in Ihrem Land nicht verfügbar."
+
+msgid "Search again"
+msgstr "Bitte neu suchen"
+
 msgid "Movie date format"
 msgstr "Film-Datums-Format"
 

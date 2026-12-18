@@ -25,50 +25,61 @@ class MovieFile:
 
     def download(self, curr, job_manager):
         logger.info("...")
-        movie_dir = config.plugins.mediathekcockpit.movie_dir.value
-        if os.path.exists(movie_dir):
-            download_ok = False
-            tracks = []
-            service_ref = getServiceReference(curr[LIST_CHANNEL])
-            url, _resolution = self.getVideoUrl(curr, int(config.plugins.mediathekcockpit.movie_resolution.value))
-            logger.debug("Selected video URL: %s", url)
-            if url.endswith(".m3u8"):
-                logger.info("Downloading HLS playlist: %s", url)
-                tracks = self.getHLSTracks(url)
-                if len(tracks) > 1 or (tracks and tracks[0][0] == TRACK_FILE):
-                    ext = ".mp4"   # an MP4 file, or video and audio muxed into one
-                else:
-                    url2, ext = os.path.splitext(os.path.dirname(url))
-                    if ext == ".csmil":
-                        ext = os.path.splitext(url2)[1]
-                download_ok = bool(tracks)
-            else:
-                logger.info("Downloading video URL: %s", url)
-                if not url:
-                    logger.error("No valid video URL found")
-                    return None, None
-                ext = url[url.rfind("."):] if url.rfind(".") != -1 else ".mp4"
-                download_ok = True
-            if download_ok:
-                recording_path = calcRecordingFilename(
-                    curr[LIST_TIMESTAMP], curr[LIST_CHANNEL], curr[LIST_EVENT_NAME], movie_dir) + ext
+        if not os.path.exists(config.plugins.mediathekcockpit.movie_dir.value):
+            return None, None
+        prepared = self.prepare(curr)
+        if prepared is None:
+            return None, None
+        return self.addJob(curr, prepared, job_manager)
 
-                job_manager.AddJob(
-                    DownloadJob(
-                        url,
-                        tracks,
-                        recording_path,
-                        curr[LIST_EVENT_NAME],
-                        curr[LIST_SHORT_DESCRIPTION],
-                        curr[LIST_DESCRIPTION],
-                        curr[LIST_TIMESTAMP],
-                        service_ref,
-                        curr[LIST_DURATION],
-                        curr[LIST_URL_WEBSITE]
-                    )
-                )
-                return url, recording_path
-        return None, None
+    def prepare(self, curr):
+        """What the download of a movie needs from the network: (url, tracks, extension of the file), None if there is no valid
+        stream. It only reads from the web, so the web interface runs it in a thread (it takes seconds for an HLS stream)."""
+        url, _resolution = self.getVideoUrl(curr, int(config.plugins.mediathekcockpit.movie_resolution.value))
+        logger.debug("Selected video URL: %s", url)
+        if not url:
+            logger.error("No valid video URL found")
+            return None
+        tracks = []
+        if url.endswith(".m3u8"):
+            logger.info("Downloading HLS playlist: %s", url)
+            tracks = self.getHLSTracks(url)
+            if not tracks:
+                return None
+            if len(tracks) > 1 or tracks[0][0] == TRACK_FILE:
+                ext = ".mp4"   # an MP4 file, or video and audio muxed into one
+            else:
+                url2, ext = os.path.splitext(os.path.dirname(url))
+                if ext == ".csmil":
+                    ext = os.path.splitext(url2)[1]
+        else:
+            logger.info("Downloading video URL: %s", url)
+            ext = url[url.rfind("."):] if url.rfind(".") != -1 else ".mp4"
+        return url, tracks, ext
+
+    def recordingPath(self, curr, ext):
+        return calcRecordingFilename(curr[LIST_TIMESTAMP], curr[LIST_CHANNEL], curr[LIST_EVENT_NAME],
+                                     config.plugins.mediathekcockpit.movie_dir.value) + ext
+
+    def addJob(self, curr, prepared, job_manager):
+        """Adds the download job of a movie (prepare) to the job manager; (url, path of the recording). Not for a thread."""
+        url, tracks, ext = prepared
+        recording_path = self.recordingPath(curr, ext)
+        job_manager.AddJob(
+            DownloadJob(
+                url,
+                tracks,
+                recording_path,
+                curr[LIST_EVENT_NAME],
+                curr[LIST_SHORT_DESCRIPTION],
+                curr[LIST_DESCRIPTION],
+                curr[LIST_TIMESTAMP],
+                getServiceReference(curr[LIST_CHANNEL]),
+                curr[LIST_DURATION],
+                curr[LIST_URL_WEBSITE]
+            )
+        )
+        return url, recording_path
 
     def getVideoResolutions(self, curr):
         """Return list of available video resolutions."""

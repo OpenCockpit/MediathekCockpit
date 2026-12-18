@@ -44,7 +44,8 @@ class Query:
     def __init__(self):
         return
 
-    def download(self, postdata, channel=None):
+    def download(self, postdata, channel=None, pixmaps=True):
+        """pixmaps: the rows have the logo of the channel as a pixmap (for the list of the GUI); the web interface runs this in a thread and has no use for them."""
         logger.info("postdata: %s", postdata)
         total_results = 0
         result_count = 0
@@ -57,7 +58,7 @@ class Query:
             results = data["result"]["results"]
             logger.debug("results: %s", results)
             for x in results:
-                row = self.getMovieRow(x)
+                row = self.getMovieRow(x, pixmaps)
                 title = row[LIST_TITLE]
                 topic = row[LIST_TOPIC]
                 title_topic = title + topic
@@ -87,7 +88,7 @@ class Query:
         # logger.info("alist: %s", alist)
         return alist, total_results, result_count
 
-    def getMovieRow(self, x):
+    def getMovieRow(self, x, pixmaps=True):
         logger.debug("x: %s", x)
         row = [""] * LIST_END
         row[LIST_TIMESTAMP] = timestamp = int(x.get("timestamp") or 0)
@@ -97,7 +98,7 @@ class Query:
         row[LIST_TIME] = row_datetime[11:16]
         row[LIST_DURATION] = int(x.get("duration") or 0)
         row[LIST_CHANNEL] = channel = x.get("channel", "")
-        logo_path = f"{plugindir}logos/{channel.replace(' ', '').upper()}.png" if channel else ""
+        logo_path = f"{plugindir}logos/{channel.replace(' ', '').upper()}.png" if channel and pixmaps else ""
         row[LIST_CHANNEL_PIXMAP] = LoadPixmap(logo_path) if logo_path and os.path.exists(logo_path) else None
         topic = x.get("topic", "")
         title = x.get("title", "")

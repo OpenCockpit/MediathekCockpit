@@ -9,6 +9,7 @@ Enigma2 plugin to browse Mediathek libraries and playback or download movies.
 - Downloads Mediathek video files.
 - Supports multiple video file downloads in parallel.
 - Supports cover download.
+- Browser interface in OpenWebif (Extras > MediathekCockpit, `/mediathek`): enter a search text, select movies from the result list and download them. Search and download run on the box with the settings of the plugin. The entry appears after the first restart of enigma2 after the installation.
 
 ## Disclaimer
 The project author is not responsible for how this software is used by others. It is not intended to be used for accessing or distributing copyrighted materials without authorization.

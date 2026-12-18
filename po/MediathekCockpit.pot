@@ -263,6 +263,39 @@ msgstr ""
 msgid "Setup"
 msgstr ""
 
+msgid "Downloads"
+msgstr ""
+
+msgid "Already in the downloads"
+msgstr ""
+
+msgid "Select all"
+msgstr ""
+
+msgid "More results"
+msgstr ""
+
+msgid "movies"
+msgstr ""
+
+msgid "Searching..."
+msgstr ""
+
+msgid "Adding downloads..."
+msgstr ""
+
+msgid "The box does not answer"
+msgstr ""
+
+msgid "No downloads running"
+msgstr ""
+
+msgid "Maybe it is not available in your country."
+msgstr ""
+
+msgid "Search again"
+msgstr ""
+
 msgid "Movie date format"
 msgstr ""
 
