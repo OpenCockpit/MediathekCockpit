@@ -18,7 +18,7 @@
                     itemCornerRadiusSelected: "$radius_item"
                     scrollbarMode: "showNever"
                     source: "list"
-                    converter: "COCTemplatedMultiContentEx"
+                    converter: "TemplatedMultiContent"
                     item:
                       height: 62
                       padding: "10,10"

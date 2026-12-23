@@ -14,7 +14,7 @@
                     foregroundColorSelected: "$foregroundColorSelected"
                     itemCornerRadiusSelected: "$radius_item"
                     source: "list"
-                    converter: "COCTemplatedMultiContentEx"
+                    converter: "TemplatedMultiContent"
                     item:
                       height: "$list_item_height"
                       padding: "5,5"
