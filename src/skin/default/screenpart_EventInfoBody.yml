@@ -15,7 +15,7 @@
                     font: "$md_body_large"
                     name: "epg_description"
                     scrollbarMode: "showOnDemand"
-                    size: "e,e+6"
+                    size: "100%,100%+6"
                     transparent: "1"
       - row:
           # the date and time, the duration, the channel

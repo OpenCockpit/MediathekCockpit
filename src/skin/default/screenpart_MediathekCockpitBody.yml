@@ -38,7 +38,7 @@
                             - cell:
                                 colspan: 2
                                 children:
-                                  - text: {size: "170,e", font: "$md_body_medium", flags: RT_HALIGN_LEFT|RT_VALIGN_CENTER, value: 0, color: {call: MultiContentTemplateColor, args: [17]}, color_sel: {call: MultiContentTemplateColor, args: [18]}}
+                                  - text: {size: "170,100%", font: "$md_body_medium", flags: RT_HALIGN_LEFT|RT_VALIGN_CENTER, value: 0, color: {call: MultiContentTemplateColor, args: [17]}, color_sel: {call: MultiContentTemplateColor, args: [18]}}
                             # title
                             - cell:
                                 children:
@@ -47,11 +47,11 @@
                             # date
                             - cell:
                                 children:
-                                  - text: {size: "110,e", font: "$md_label_medium", flags: RT_HALIGN_LEFT|RT_VALIGN_CENTER, value: 5, color: {call: MultiContentTemplateColor, args: [17]}, color_sel: {call: MultiContentTemplateColor, args: [18]}}
+                                  - text: {size: "110,100%", font: "$md_label_medium", flags: RT_HALIGN_LEFT|RT_VALIGN_CENTER, value: 5, color: {call: MultiContentTemplateColor, args: [17]}, color_sel: {call: MultiContentTemplateColor, args: [18]}}
                             # time
                             - cell:
                                 children:
-                                  - text: {size: "70,e", font: "$md_label_medium", flags: RT_HALIGN_LEFT|RT_VALIGN_CENTER, value: 4, color: {call: MultiContentTemplateColor, args: [17]}, color_sel: {call: MultiContentTemplateColor, args: [18]}}
+                                  - text: {size: "70,100%", font: "$md_label_medium", flags: RT_HALIGN_LEFT|RT_VALIGN_CENTER, value: 4, color: {call: MultiContentTemplateColor, args: [17]}, color_sel: {call: MultiContentTemplateColor, args: [18]}}
                             # description
                             - cell:
                                 children:
