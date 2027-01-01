@@ -26,8 +26,12 @@
                             # name
                             - cell:
                                 children:
-                                  - text: {flags: RT_VALIGN_CENTER, value: 0}
+                                  - text:
+                                      valign: "center"
+                                      value: 0
                             # value
                             - cell:
                                 children:
-                                  - text: {flags: RT_VALIGN_CENTER, value: 1}
+                                  - text:
+                                      valign: "center"
+                                      value: 1

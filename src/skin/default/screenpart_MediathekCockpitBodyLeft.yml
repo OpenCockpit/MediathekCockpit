@@ -1,0 +1,106 @@
+# the list of the programs: a row a program, with its picture over both lines on the left, the channel (date and time
+# under it) and the title (the description under it)
+# a row selected for the download is yellow: its colors are LIST_COLOR (17) and LIST_COLOR_SEL (18) of Constants.py
+- param: {name: "size"}
+- table:
+    columns: ["*"]
+    size: "$size"
+    rows: ["*", 10, 25]
+    body:
+      - row:
+          # the list of the programs: as many rows as fit
+          - cell:
+              children:
+                - list:
+                    backgroundColorSelected: "$backgroundColorSelected"
+                    foregroundColorSelected: "$foregroundColorSelected"
+                    itemCornerRadiusSelected: "$radius_item"
+                    scrollbarMode: "showNever"
+                    source: "list"
+                    converter: "TemplatedMultiContent"
+                    item:
+                      height: 62
+                      padding: "10,10"
+                      fonts: ["$md_body_medium", "$md_label_medium", "$md_body_small"]
+                      columns: [75, 125, 80, "*"]
+                      rows: [32, 30]
+                      spacing: "0,0"
+                      body:
+                        - row:
+                            # picture
+                            - cell:
+                                rowspan: 2
+                                children:
+                                  - icon:
+                                      size: "60,60"
+                                      halign: "center"
+                                      valign: "center"
+                                      flags: BT_SCALE|BT_KEEP_ASPECT_RATIO
+                                      value: 8
+                            # channel
+                            - cell:
+                                colspan: 2
+                                children:
+                                  - text:
+                                      size: "170,100%"
+                                      font: "$md_body_medium"
+                                      halign: "left"
+                                      valign: "center"
+                                      value: 0
+                                      color: {call: MultiContentTemplateColor, args: [17]}
+                                      color_sel: {call: MultiContentTemplateColor, args: [18]}
+                            # title
+                            - cell:
+                                children:
+                                  - text:
+                                      font: "$md_body_medium"
+                                      halign: "left"
+                                      valign: "center"
+                                      value: 15
+                                      color: {call: MultiContentTemplateColor, args: [17]}
+                                      color_sel: {call: MultiContentTemplateColor, args: [18]}
+                        - row:
+                            # date
+                            - cell:
+                                children:
+                                  - text:
+                                      size: "110,100%"
+                                      font: "$md_label_medium"
+                                      halign: "left"
+                                      valign: "center"
+                                      value: 5
+                                      color: {call: MultiContentTemplateColor, args: [17]}
+                                      color_sel: {call: MultiContentTemplateColor, args: [18]}
+                            # time
+                            - cell:
+                                children:
+                                  - text:
+                                      size: "70,100%"
+                                      font: "$md_label_medium"
+                                      halign: "left"
+                                      valign: "center"
+                                      value: 4
+                                      color: {call: MultiContentTemplateColor, args: [17]}
+                                      color_sel: {call: MultiContentTemplateColor, args: [18]}
+                            # description
+                            - cell:
+                                children:
+                                  - text:
+                                      font: "$md_body_small"
+                                      halign: "left"
+                                      valign: "center"
+                                      value: 16
+                                      color: "md_on_surface_variant"
+                                      color_sel: "md_inverse_on_surface"
+      - row:
+          - cell: {}
+      - row:
+          # the pager of the list
+          - cell:
+              children:
+                - widget:
+                    addon: "COCPager"
+                    backgroundColor: "md_surface"
+                    conditional: "pages"
+                    connection: "pages"
+                    transparent: "1"
