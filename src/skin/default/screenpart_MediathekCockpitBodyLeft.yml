@@ -2,9 +2,12 @@
 # under it) and the title (the description under it)
 # a row selected for the download is yellow: its colors are LIST_COLOR (17) and LIST_COLOR_SEL (18) of Constants.py
 - param: {name: "size"}
+- param: {name: "panel_top"}
+- param: {name: "panel_bottom"}
 - table:
-    columns: ["*"]
     size: "$size"
+    padding: "$window_padding_x,$window_padding_x,$panel_top,$panel_bottom"
+    columns: ["*"]
     rows: ["*", 10, 25]
     body:
       - row:
